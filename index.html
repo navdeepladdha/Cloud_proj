@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f8ff;
+        }
+        h1 {
+            color: #0066cc;
+            text-align: center;
+        }
+        .weather-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        .weather-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0055aa;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+        }
+        .error {
+            color: #cc0000;
+            text-align: center;
+        }
+        .weather-card img {
+  width: 60px;
+  height: 60px;
+}
+
+    </style>
+</head>
+<body>
+    <h1>Weather Dashboard</h1>
+   
+    <div class="search-container">
+        <input type="text" id="cityInput" placeholder="Enter city name" value="Delhi">
+        <button onclick="getWeather()">Get Weather</button>
+    </div>
+   
+    <div class="weather-card">
+        <div id="weatherResult" class="weather-info">
+            <p class="loading">Enter a city to check the weather</p>
+        </div>
+    </div>
+
+    <script>
+      const API_URL = "https://8n5zgt08ef.execute-api.ap-southeast-2.amazonaws.com/prod/weather";
+
+  async function getWeather() {
+  const cityInput = document.getElementById("cityInput");
+  const weatherResult = document.getElementById("weatherResult");
+  const city = cityInput.value.trim();
+
+  if (!city) {
+    weatherResult.innerHTML =
+      '<p class="error">Please enter a city name</p>';
+    return;
+  }
+
+  weatherResult.innerHTML =
+    '<p class="loading">Loading weather data...</p>';
+
+  try {
+  const response = await fetch(
+    `${API_URL}?city=${encodeURIComponent(city)}`
+  );
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  // 👇 Handle both cases:
+  // 1) Plain JSON { city, temperature, ... }
+  // 2) Wrapped JSON { statusCode, body: "..." }
+  const raw = await response.json();
+  const data = raw && typeof raw.body === "string"
+    ? JSON.parse(raw.body)   // wrapped
+    : raw;                   // plain
+
+  console.log("API data:", data);  // just to verify once
+
+  const iconUrl = `https://openweathermap.org/img/wn/${data.icon}@2x.png`;
+
+  weatherResult.innerHTML = `
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:10px;">
+      <div>
+        <p><strong>City:</strong> ${data.city}</p>
+        <p><strong>Description:</strong> ${data.description}</p>
+      </div>
+      <img src="${iconUrl}" alt="${data.description}" />
+    </div>
+    <p><strong>Temperature:</strong> ${data.temperature} °C</p>
+    <p><strong>Min / Max:</strong> ${data.tempMin} °C / ${data.tempMax} °C</p>
+    <p><strong>Humidity:</strong> ${data.humidity}%</p>
+    <p><strong>Wind Speed:</strong> ${data.windSpeed} m/s</p>
+  `;
+} catch (error) {
+  console.error("Fetch error:", error);
+  weatherResult.innerHTML = `
+    <p class="error">Failed to fetch weather data: ${error.message}</p>
+  `;
+}
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+    "name": "weather-lambda",
+    "version": "1.0.0",
+    "description": "Weather data lambda function",
+    "main": "weather-function.js",
+    "dependencies": {
+      "axios": "^0.27.2"
+    }
+  }
